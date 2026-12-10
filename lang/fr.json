@@ -3089,5 +3089,8 @@
     "“:city” is not in this list. Pick the closest one.": "« :city » n’est pas dans cette liste. Choisissez la plus proche.",
     "“:name” and its file are removed from every section, for everyone.": "« :name » et son fichier sont retirés de toutes les sections, pour tout le monde.",
     "“Every order, every courier, and every store — in one place.”": "« Chaque commande, chaque transporteur et chaque boutique — au même endroit. »",
-    "“Having every store, courier, and order in one workspace changed how our confirmation team works. We stopped chasing spreadsheets and started shipping faster.”": "« Avoir chaque boutique, transporteur et commande dans un seul espace a changé la façon de travailler de notre équipe de confirmation. Nous avons arrêté de courir après les tableurs et commencé à expédier plus vite. »"
+    "“Having every store, courier, and order in one workspace changed how our confirmation team works. We stopped chasing spreadsheets and started shipping faster.”": "« Avoir chaque boutique, transporteur et commande dans un seul espace a changé la façon de travailler de notre équipe de confirmation. Nous avons arrêté de courir après les tableurs et commencé à expédier plus vite. »",
+    "Show commissions": "Voir les commissions",
+    "Commissions of :name": "Commissions de :name",
+    "What he earned on delivered orders, his salaries and what you already paid him.": "Ce qu'il a gagné sur les commandes livrées, ses salaires et ce que vous lui avez déjà payé."
 }

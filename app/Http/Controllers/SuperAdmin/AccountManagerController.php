@@ -108,6 +108,21 @@ class AccountManagerController extends Controller
             'businesses' => $this->assignableBusinesses($accountManager),
             'avatarOptions' => $this->avatarOptions(),
             'kind' => $this->kind(),
+        ]);
+    }
+
+    /**
+     * What he earned and what was paid to him, with the payout and
+     * salary actions.
+     */
+    public function commissions(User $accountManager): Response
+    {
+        $this->assertManager($accountManager);
+        $accountManager->load(['accountManagerProfile', $this->businessesRelation()]);
+
+        return Inertia::render('super-admin/account-managers/commissions', [
+            'manager' => $this->summary($accountManager),
+            'kind' => $this->kind(),
             'ledger' => [
                 'owed' => $this->accountManagers->owed($accountManager),
                 'paid' => round((float) AccountManagerLedgerEntry::where('account_manager_id', $accountManager->id)->whereNotNull('paid_at')->sum('amount'), 2),

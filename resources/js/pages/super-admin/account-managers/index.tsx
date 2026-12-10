@@ -8,7 +8,8 @@ import type { ColumnDef, SortingState } from '@tanstack/react-table';
 import {
     Briefcase,
     Building2,
-    ChevronRight,
+    MoreHorizontal,
+    Pencil,
     Plus,
     Search,
     Users,
@@ -31,6 +32,12 @@ import { StatFigure } from '@/components/stat-figure';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
     Empty,
     EmptyContent,
@@ -92,7 +99,7 @@ export default function SuperAdminAccountManagersIndex({
     kind?: ManagerKind;
 }) {
     const { t } = useTranslation();
-    const { create, edit } = managerRoutes(kind);
+    const { create, edit, commissions } = managerRoutes(kind);
     const words = MANAGER_WORDS[kind];
     const [search, setSearch] = useState('');
     const [sorting, setSorting] = useState<SortingState>([
@@ -292,14 +299,39 @@ export default function SuperAdminAccountManagersIndex({
                 enableSorting: false,
                 header: () => <span className="sr-only">{t('Actions')}</span>,
                 cell: ({ row }) => (
-                    <Link
-                        href={edit(row.original.id)}
-                        aria-label={t('Open')}
-                        className="ml-auto flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    <div
+                        className="flex justify-end"
                         onClick={(event) => event.stopPropagation()}
                     >
-                        <ChevronRight className="size-4" />
-                    </Link>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                                    aria-label={t('Actions for :name', {
+                                        name: row.original.name,
+                                    })}
+                                >
+                                    <MoreHorizontal />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                                <DropdownMenuItem asChild>
+                                    <Link href={edit(row.original.id)}>
+                                        <Pencil />
+                                        {t('Edit')}
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                    <Link href={commissions(row.original.id)}>
+                                        <Wallet />
+                                        {t('Show commissions')}
+                                    </Link>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
                 ),
             },
         ],

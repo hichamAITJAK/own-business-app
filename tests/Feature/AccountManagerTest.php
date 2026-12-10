@@ -387,6 +387,27 @@ test('the super admin pays him out and records a salary, and he sees both', func
             ->has('entries', 2));
 });
 
+test('the super admin opens his commissions on their own page, apart from the edit form', function () {
+    $admin = makeBusinessUser();
+    $manager = makeAccountManager([$admin->business_id => 3]);
+    deliver(shippedOrder($admin->business_id));
+    $root = superAdmin();
+
+    $this->actingAs($root)->get(route('super-admin.account-managers.commissions', $manager))
+        ->assertInertia(fn ($page) => $page
+            ->component('super-admin/account-managers/commissions')
+            ->where('manager.id', $manager->id)
+            ->where('kind', 'account')
+            ->where('ledger.owed', 3)
+            ->has('ledger.entries', 1));
+
+    $this->actingAs($root)->get(route('super-admin.account-managers.edit', $manager))
+        ->assertInertia(fn ($page) => $page->component('super-admin/account-managers/form')->missing('ledger'));
+
+    $this->actingAs($root)->get(route('super-admin.fulfilment-managers.commissions', $manager))->assertNotFound();
+    $this->actingAs($admin)->get(route('super-admin.account-managers.commissions', $manager))->assertForbidden();
+});
+
 // ------------------------------------------------------------ his dashboard
 
 test('his dashboard reads his businesses only, whichever one he has open', function () {

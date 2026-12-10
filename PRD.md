@@ -57,7 +57,9 @@ not a tenant role, and not the Manager above:
   order that comes back takes the commission back, even after a payout; a
   business moved to another manager leaves the first what he earned.
   Nothing of it appears in a business's Commissions or Finance pages. The
-  super admin marks what is owed as paid and records salaries paid.
+  super admin marks what is owed as paid and records salaries paid, on his
+  commissions page (`/super-admin/account-managers/{id}/commissions`, apart
+  from the edit form; each row of the list has Edit and Show commissions).
 
 **Fulfilment manager** (role `fulfilment_manager`, web only) is platform
 staff like the account manager, for the warehouse side:

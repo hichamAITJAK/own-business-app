@@ -115,6 +115,7 @@ Route::prefix('super-admin')->name('super-admin.')->middleware(['auth', 'verifie
         Route::get('/create', [SuperAdminAccountManagerController::class, 'create'])->name('create');
         Route::post('/', [SuperAdminAccountManagerController::class, 'store'])->name('store');
         Route::get('/{accountManager}/edit', [SuperAdminAccountManagerController::class, 'edit'])->name('edit');
+        Route::get('/{accountManager}/commissions', [SuperAdminAccountManagerController::class, 'commissions'])->name('commissions');
         Route::patch('/{accountManager}', [SuperAdminAccountManagerController::class, 'update'])->name('update');
         Route::post('/{accountManager}/payout', [SuperAdminAccountManagerController::class, 'payOut'])->name('payout');
         Route::post('/{accountManager}/salary', [SuperAdminAccountManagerController::class, 'recordSalary'])->name('salary');
@@ -126,6 +127,7 @@ Route::prefix('super-admin')->name('super-admin.')->middleware(['auth', 'verifie
         Route::get('/create', [SuperAdminFulfilmentManagerController::class, 'create'])->name('create');
         Route::post('/', [SuperAdminFulfilmentManagerController::class, 'store'])->name('store');
         Route::get('/{accountManager}/edit', [SuperAdminFulfilmentManagerController::class, 'edit'])->name('edit');
+        Route::get('/{accountManager}/commissions', [SuperAdminFulfilmentManagerController::class, 'commissions'])->name('commissions');
         Route::patch('/{accountManager}', [SuperAdminFulfilmentManagerController::class, 'update'])->name('update');
         Route::post('/{accountManager}/payout', [SuperAdminFulfilmentManagerController::class, 'payOut'])->name('payout');
         Route::post('/{accountManager}/salary', [SuperAdminFulfilmentManagerController::class, 'recordSalary'])->name('salary');
