@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\UserRole;
 use App\Models\Business;
+use App\Services\Operations\Content\ContentService;
 use App\Services\Operations\Messages\TeamChat;
 use App\Services\Operations\Research\ResearchService;
 use Illuminate\Http\Request;
@@ -62,6 +63,8 @@ class HandleInertiaRequests extends Middleware
             // Product research cards with something new, for the super admin
             // and fulfilment managers. Null for everyone else.
             'researchWaiting' => fn () => $this->researchWaiting($request),
+            // Content library items others added since one last opened it.
+            'contentNew' => fn () => $this->contentNew($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'toast' => fn () => Inertia::getFlashed($request)['toast'] ?? null,
             'locale' => app()->getLocale(),
@@ -120,11 +123,22 @@ class HandleInertiaRequests extends Middleware
         return app(ResearchService::class)->waitingFor($user);
     }
 
+    protected function contentNew(Request $request): ?int
+    {
+        $user = $request->user();
+
+        if ($user === null || ! $user->can('use-content')) {
+            return null;
+        }
+
+        return app(ContentService::class)->newCount($user);
+    }
+
     protected function messagesUnreadAll(Request $request): ?int
     {
         $user = $request->user();
 
-        if ($user === null || ! in_array($user->role, TeamChat::STAFF_ROLES, true)) {
+        if ($user === null || ! in_array($user->role, [...TeamChat::STAFF_ROLES, ...TeamChat::OWNER_ONLY_ROLES], true)) {
             return null;
         }
 

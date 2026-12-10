@@ -3,6 +3,7 @@ import {
     Briefcase,
     Building2,
     LayoutDashboard,
+    Library,
     MessagesSquare,
     PackageSearch,
     Wallet,
@@ -30,9 +31,16 @@ import { cn } from '@/lib/utils';
 import {
     commissions as fulfilmentCommissions,
     dashboard as fulfilmentDashboard,
+    messages as fulfilmentMessages,
 } from '@/routes/fulfilment-manager';
 import { index as fulfilmentResearch } from '@/routes/fulfilment-manager/research';
-import { commissions, dashboard, home, messages } from '@/routes/manager';
+import {
+    commissions,
+    content,
+    dashboard,
+    home,
+    messages,
+} from '@/routes/manager';
 import type { NavItem, PageProps } from '@/types';
 
 const navItems: NavItem[] = [
@@ -53,13 +61,19 @@ const navItems: NavItem[] = [
         badge: 'messages-all',
     },
     {
+        title: 'Content',
+        href: content(),
+        icon: Library,
+        badge: 'content',
+    },
+    {
         title: 'My commissions',
         href: commissions(),
         icon: Wallet,
     },
 ];
 
-/** The fulfilment manager's own space: no messages, no business pages. */
+/** The fulfilment manager's own space: no business pages; messages with the super admin. */
 const fulfilmentNavItems: NavItem[] = [
     {
         title: 'Dashboard',
@@ -71,6 +85,12 @@ const fulfilmentNavItems: NavItem[] = [
         href: fulfilmentResearch(),
         icon: PackageSearch,
         badge: 'research',
+    },
+    {
+        title: 'Messages',
+        href: fulfilmentMessages(),
+        icon: MessagesSquare,
+        badge: 'messages-all',
     },
     {
         title: 'My commissions',

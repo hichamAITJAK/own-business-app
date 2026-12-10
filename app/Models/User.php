@@ -35,6 +35,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property UserStatus $status
  * @property string|null $avatar
  * @property Carbon|null $last_login_at
+ * @property Carbon|null $content_seen_at
  * @property Carbon|null $email_verified_at
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -62,6 +63,7 @@ class User extends Authenticatable implements PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'content_seen_at' => 'datetime',
             'role' => UserRole::class,
             'status' => UserStatus::class,
         ];

@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Auth\AccountStatusController;
 use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Commissions\CommissionEntryController;
+use App\Http\Controllers\Content\ContentController;
 use App\Http\Controllers\Creatives\ContentRequestController;
 use App\Http\Controllers\Creatives\CreativeCommissionController;
 use App\Http\Controllers\Creatives\CreativeController;
@@ -78,6 +79,8 @@ Route::prefix('super-admin')->name('super-admin.')->middleware(['auth', 'verifie
     Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
     // His conversations with account managers and business admins.
     Route::get('/messages', [MessageController::class, 'platform'])->name('messages');
+    // The shared Content library (writes and files under content.*).
+    Route::get('/content', [ContentController::class, 'index'])->name('content');
     // Every business's courier accounts and the cash they still hold.
     Route::get('/cash-tracking', [SuperAdminCashTrackingController::class, 'index'])->name('cash-tracking');
     Route::get('/profit-calculator', [ProfitCalculatorController::class, 'index'])->name('profit-calculator');
@@ -203,6 +206,8 @@ Route::prefix('manager')->name('manager.')->middleware(['auth', 'verified', 'can
     Route::get('/commissions', [ManagerPortfolioController::class, 'commissions'])->name('commissions');
     // His conversations of every business, and with the super admin.
     Route::get('/messages', [MessageController::class, 'portfolio'])->name('messages');
+    // The shared Content library, for the businesses he holds.
+    Route::get('/content', [ContentController::class, 'index'])->middleware('can:use-content')->name('content');
     Route::post('/businesses/{business}/open', [ManagerPortfolioController::class, 'open'])->name('businesses.open');
     Route::get('/businesses/{business}', [ManagerPortfolioController::class, 'show'])->name('businesses.show');
     Route::get('/businesses/{business}/accesses', [ManagerPortfolioController::class, 'accesses'])->name('businesses.accesses');
@@ -216,6 +221,8 @@ Route::prefix('fulfilment-manager')->name('fulfilment-manager.')->middleware(['a
     Route::redirect('/', '/fulfilment-manager/dashboard')->name('home');
     Route::get('/dashboard', [FulfilmentManagerDashboardController::class, 'index'])->name('dashboard');
     Route::get('/commissions', [ManagerPortfolioController::class, 'commissions'])->name('commissions');
+    // His conversations with the super admin.
+    Route::get('/messages', [MessageController::class, 'fulfilment'])->middleware('can:use-messages')->name('messages');
     Route::post('/businesses/{business}/open', [ManagerPortfolioController::class, 'open'])->name('businesses.open');
     // The product research cards the super admin gave him.
     Route::get('/research', [ResearchController::class, 'index'])->name('research.index');
@@ -486,6 +493,17 @@ Route::middleware(['auth', 'verified', 'can:access-tenant-app'])->group(function
 
 });
 
+// The shared Content library, both its writes and its files: the super
+// admin, account managers and creatives editors (who may do what:
+// ContentService). Each opens the page from his own menu (*.content).
+Route::prefix('content')->name('content.')->middleware(['auth', 'verified', 'can:use-content'])->group(function () {
+    Route::post('/', [ContentController::class, 'store'])->name('store');
+    Route::put('/{item}', [ContentController::class, 'update'])->name('update');
+    Route::put('/{item}/status', [ContentController::class, 'status'])->name('status');
+    Route::delete('/{item}', [ContentController::class, 'destroy'])->name('destroy');
+    Route::get('/{item}/file', [ContentController::class, 'file'])->name('file');
+});
+
 // A creatives editor's own Creatives screen: his requests, his pay and
 // his invoices.
 // Outside the tenant app: he belongs to no business. The super admin runs
@@ -496,6 +514,10 @@ Route::prefix('creatives')->name('creatives.')->middleware(['auth', 'verified', 
     Route::put('/requests/{contentRequest}/push', [ContentRequestController::class, 'pushUpdate'])->name('requests.pushUpdate');
     Route::post('/pushes', [ContentRequestController::class, 'selfPush'])->name('pushes.store');
     Route::get('/commissions', [CreativeCommissionController::class, 'index'])->name('commissions.index');
+    // His conversations with the super admin.
+    Route::get('/messages', [MessageController::class, 'creatives'])->middleware('can:use-messages')->name('messages');
+    // The shared Content library: raw footage to edit, ads, social media.
+    Route::get('/content', [ContentController::class, 'index'])->middleware('can:use-content')->name('content');
     Route::get('/commissions/invoices/{invoice}', [CreativeCommissionController::class, 'showInvoice'])->name('commissions.invoices.show');
     Route::get('/commissions/invoices/{invoice}/download', [CreativeCommissionController::class, 'downloadInvoice'])->name('commissions.invoices.download');
 });

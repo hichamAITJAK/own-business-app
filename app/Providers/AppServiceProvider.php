@@ -7,6 +7,7 @@ use App\Interfaces\PushNotifierInterface;
 use App\Models\User;
 use App\Services\Connectivity\Expo\ExpoPushNotifier;
 use App\Services\Connectivity\Expo\NullPushNotifier;
+use App\Services\Operations\Content\ContentService;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Client\Factory as HttpFactory;
@@ -202,7 +203,14 @@ class AppServiceProvider extends ServiceProvider
         // TeamChat's to say.
         Gate::define('use-messages', fn (User $user): bool => in_array(
             $user->role,
-            [UserRole::SUPER_ADMIN, UserRole::ACCOUNT_MANAGER, UserRole::CONFIRMATION_AGENT, UserRole::FULFILMENT_AGENT],
+            [
+                UserRole::SUPER_ADMIN,
+                UserRole::ACCOUNT_MANAGER,
+                UserRole::FULFILMENT_MANAGER,
+                UserRole::CREATIVES_EDITOR,
+                UserRole::CONFIRMATION_AGENT,
+                UserRole::FULFILMENT_AGENT,
+            ],
             true,
         ));
 
@@ -268,6 +276,10 @@ class AppServiceProvider extends ServiceProvider
         ));
 
         Gate::define('manage-accesses', fn (User $user): bool => $user->role === UserRole::SUPER_ADMIN);
+
+        // The shared Content library: the super admin, account managers
+        // and creatives editors (rules per item: ContentService).
+        Gate::define('use-content', fn (User $user): bool => in_array($user->role, ContentService::ROLES, true));
     }
 
     /**

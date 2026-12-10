@@ -2,6 +2,7 @@ import {
     Banknote,
     Clapperboard,
     LayoutGrid,
+    Library,
     MessageCircleHeart,
     MessagesSquare,
     Package,
@@ -17,7 +18,11 @@ import {
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { index as commissionEntriesIndex } from '@/routes/commission-entries';
-import { index as creativesIndex } from '@/routes/creatives';
+import {
+    content as creativesContent,
+    index as creativesIndex,
+    messages as creativesMessages,
+} from '@/routes/creatives';
 import { index as editorCommissionsIndex } from '@/routes/creatives/commissions';
 import { index as customersIndex } from '@/routes/customers';
 import { index as deliveryCouriersIndex } from '@/routes/delivery-couriers';
@@ -238,13 +243,26 @@ const FULFILMENT_MANAGER_NAV_ITEMS: NavItem[] = [
 
 /**
  * A creatives editor lives in the Creatives module alone, plus his own
- * pay: commissions and invoices from the platform, never a business's.
+ * pay (commissions and invoices from the platform, never a business's)
+ * and his messages with the super admin.
  */
 const CREATIVES_EDITOR_NAV_ITEMS: NavItem[] = [
     {
         title: 'Creatives',
         href: creativesIndex(),
         icon: Clapperboard,
+    },
+    {
+        title: 'Content',
+        href: creativesContent(),
+        icon: Library,
+        badge: 'content',
+    },
+    {
+        title: 'Messages',
+        href: creativesMessages(),
+        icon: MessagesSquare,
+        badge: 'messages',
     },
     {
         title: 'Commissions',

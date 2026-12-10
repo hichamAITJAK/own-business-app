@@ -34,7 +34,9 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     const isMessages = (item: NavItem) =>
         item.badge === 'messages' || item.badge === 'messages-all';
     const counted = (item: NavItem) =>
-        isMessages(item) || item.badge === 'research';
+        isMessages(item) ||
+        item.badge === 'research' ||
+        item.badge === 'content';
     useMessagesUnreadSync(
         items.some(isMessages),
         items.some((item) => item.badge === 'messages-all'),
@@ -42,8 +44,14 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     const messagesUnread = useMessagesUnread();
     // Product research cards with something new.
     const researchWaiting = Number(usePage().props.researchWaiting ?? 0);
+    // Content library items others added since the last visit.
+    const contentNew = Number(usePage().props.contentNew ?? 0);
     const countOf = (item: NavItem) =>
-        item.badge === 'research' ? researchWaiting : messagesUnread;
+        item.badge === 'research'
+            ? researchWaiting
+            : item.badge === 'content'
+              ? contentNew
+              : messagesUnread;
 
     /**
      * A nav item stays lit on its own sub-pages ("/stores" on
@@ -135,7 +143,12 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                                         ? t(
                                                               'new research updates',
                                                           )
-                                                        : t('unread messages')}
+                                                        : item.badge ===
+                                                            'content'
+                                                          ? t('new content')
+                                                          : t(
+                                                                'unread messages',
+                                                            )}
                                                 </span>
                                             </span>
                                         )}

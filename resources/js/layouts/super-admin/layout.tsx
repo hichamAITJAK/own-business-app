@@ -4,6 +4,7 @@ import {
     Briefcase,
     Building2,
     Calculator,
+    Library,
     Clapperboard,
     LayoutDashboard,
     Palette,
@@ -36,6 +37,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import {
     cashTracking,
+    content,
     dashboard,
     messages,
     profitCalculator,
@@ -68,6 +70,13 @@ const navItems: NavItem[] = [
         group: 'Catalog',
         href: creativesIndex(),
         icon: Clapperboard,
+    },
+    {
+        title: 'Content',
+        group: 'Catalog',
+        href: content(),
+        icon: Library,
+        badge: 'content',
     },
     {
         title: 'Product research',

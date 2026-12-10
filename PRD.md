@@ -201,14 +201,17 @@ into detailed use cases in section 6.
     - Who talks to whom: team members (confirmation, fulfilment) with
       each other; the account manager with everyone in the team of a
       business he looks after; the super admin with every account
-      manager. The account manager writes first and the team answers:
+      manager, fulfilment manager and creatives editor
+      (`TeamChat::OWNER_CONTACTS`), either side writing first. The
+      fulfilment manager and the creatives editor talk to the super admin
+      alone. The account manager writes first and the team answers:
       he is not in their "New conversation" list (`TeamChat::canStart`).
-      The teams cannot reach the super admin. Creatives editors have no
-      messages.
+      The teams cannot reach the super admin.
     - Where a conversation lives: in the business of whichever of the
       two is a business's own person (`conversations.business_id`). The
-      super admin and an account manager are both platform staff: their
-      conversation belongs to no business (the column is empty).
+      super admin's conversations (with an account manager, a fulfilment
+      manager or a creatives editor) belong to no business (the column
+      is empty).
     - Who reads: the two people, plus the account manager working in
       the business, who reads every conversation between the business's
       own people without taking part (the "Team" tab, read only). A conversation with the account manager or the super admin
@@ -219,12 +222,14 @@ into detailed use cases in section 6.
       every conversation of the platform, every business, each named
       with its two people and their business, read only (he cannot
       answer or delete in them).
-    - Three pages, one board. Inside a business (`/messages`): the
+    - One board, several pages. Inside a business (`/messages`): the
       conversations of that business. The account manager's own menu
       (`/manager/messages`): his conversations of every business he
       looks after and with the super admin, each person named with the
       business. The super admin's (`/super-admin/messages`): all of
-      his. The last two are the "wide" view; their JSON calls carry
+      his. The fulfilment manager's (`/fulfilment-manager/messages`) and
+      the creatives editor's (`/creatives/messages`): their conversations
+      with the super admin. All but the first are the "wide" view; their JSON calls carry
       `?wide=1` and their menu counts everything waiting. A business
       given to another account manager takes its conversations out of
       the first one's sight.
@@ -302,6 +307,44 @@ into detailed use cases in section 6.
       served only through `ResearchController::file`, to the super admin
       and the card's fulfilment manager. All writes go through
       `ResearchService`.
+
+- **Content** (shared library, platform-wide like Creatives). One place
+  for the videos and images of every business: raw footage, ads and
+  social media content. The super admin (`/super-admin/content`), the
+  account managers (`/manager/content`, only the businesses they hold)
+  and the creatives editors (`/creatives/content`, every business) use
+  the same page (gate `use-content`). The Creatives review and pay flow
+  is separate and unchanged: editors take content from here to make
+  their work.
+    - An item (`content_items`) is one file, stored once on the private
+      disk under a random name and served only through
+      `ContentController::file` (inline for previews, or as a download).
+      Videos up to 500 MB, images up to 20 MB. The page uploads files
+      one by one, each with its progress.
+    - Each item has a business (required), one of that business's
+      products (`products`, the product picker lists only that
+      business's) or none for brand content, a category (influencer
+      video, UGC, product video, unedited footage, product image, ad
+      creative, ad image, social media post, brand content), a status
+      (new, in use, ready, to publish, published, archived), who uploaded
+      it and when.
+    - Sections: Raw content, For ads, For social media (`in_raw`,
+      `in_ads`, `in_social`). An item can sit in several. Without a
+      choice, the status follows the first section (raw: new, ads: ready,
+      social: to publish) and so does the category.
+    - Filters work together, on the server: section (tabs with counts),
+      business, product (or brand content only), type (video, image),
+      uploaded by, status, upload date range, and a search over name,
+      business and product. Grid or list view; 48 per page.
+    - Rights (all in `ContentService`): everyone of the three uploads,
+      previews and downloads. Every detail is edited by the super admin
+      or by who uploaded the item. Beyond that, an account manager moves
+      the status of Raw and Social media items, and an editor the status
+      of Social media items. Deleting (which removes the file) is the
+      super admin's, or the uploader's for his own items.
+    - What others added since one last opened the library counts in the
+      Content menu item and is tagged "New" on its card
+      (`users.content_seen_at`). Opening the page clears the count.
 
 ## 4. Non-functional requirements
 
@@ -806,6 +849,9 @@ Core entities, each carrying an indexed `tenant_id` except where noted:
   excludes `is_test` orders
 - **`device_tokens`** *(new)* — push notification tokens, linked to a user,
   supports multiple devices per user
+- **`content_items`** *(new)* — the shared Content library: one file per
+  row (private disk), business, optional product, sections, category,
+  status, uploader (see Content in section 3)
 
 **Key fields on `orders` relevant to this refactor** (in addition to those
 already defined — client PII encrypted, store/agent references):

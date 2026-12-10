@@ -74,8 +74,9 @@ Database queue (never Redis for queues). Scheduler in [routes/console.php](route
 
 ## Other modules
 
-- Messages: 1-to-1 conversations. The business admin has none. All rules in [TeamChat](app/Services/Operations/Messages/TeamChat.php) (who can talk to whom, who can read). "Wide" view (`?wide=1`) for account manager / super admin; in it the super admin (no business open) also has "Everyone": every conversation of the platform, read-only (`TeamChat::overseesPlatform`). PRD §3 item 15.
+- Messages: 1-to-1 conversations. The business admin has none. The super admin talks to account managers, fulfilment managers and creatives editors (`/fulfilment-manager/messages`, `/creatives/messages`); those two talk to him alone. All rules in [TeamChat](app/Services/Operations/Messages/TeamChat.php) (who can talk to whom, who can read). "Wide" view (`?wide=1`) for account manager / super admin; in it the super admin (no business open) also has "Everyone": every conversation of the platform, read-only (`TeamChat::overseesPlatform`). PRD §3 item 15.
 - Reviews: files on the private disk, served only via `ReviewController::file`.
+- Content: shared library of videos and images (`content_items`, each with a business, optional business product, sections raw/ads/social). Super admin, account managers (their businesses) and creatives editors (all) open the same page `super-admin/content/index` from `/super-admin/content`, `/manager/content`, `/creatives/content`; writes and files under `/content/*`. All rules in `ContentService`; files only via `ContentController::file`. Not part of Creatives review/pay. PRD §3.
 - Product research: platform-wide cards (`research_tasks`, no `business_id`) the super admin gives a fulfilment manager (test or sample). All writes in `ResearchService`; who sees a card is `ResearchService::canSee`; images via `ResearchController::file`. PRD §3.
 - Commissions: append-only ledger (`commission_ledger_entries`). Account manager pay goes to `account_manager_ledger_entries`, never into tenant finance pages.
 - Mobile API (Sanctum, Expo app lives elsewhere): [routes/api-mobile.php](routes/api-mobile.php), `app/Http/Controllers/Api/Mobile`.

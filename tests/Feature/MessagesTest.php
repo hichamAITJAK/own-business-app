@@ -150,15 +150,15 @@ test('the account manager writes to everyone in his business; the team answers b
     say($agent, $manager->fresh(), ['body' => 'Still there?'])->assertForbidden();
 });
 
-test('nobody writes outside their business, and creatives editors are not part of messages', function () {
+test('nobody writes outside their business, and the teams never reach a creatives editor', function () {
     $agent = chatUser(UserRole::CONFIRMATION_AGENT);
     $stranger = chatUser(UserRole::CONFIRMATION_AGENT);
     $editor = chatUser(UserRole::CREATIVES_EDITOR, $agent->business_id);
 
     say($agent, $stranger, ['body' => 'Hello'])->assertForbidden();
     say($agent, $editor, ['body' => 'Hello'])->assertForbidden();
+    say($editor, $agent, ['body' => 'Hello'])->assertForbidden();
 
-    $this->actingAs($editor)->get(route('messages.index'))->assertForbidden();
     $this->actingAs($agent)->getJson(route('messages.thread', ['user' => $stranger->id]))->assertNotFound();
 });
 
@@ -666,4 +666,69 @@ test('the two people react to a message with one emoji each; the same one takes 
     // A deleted message loses its reactions.
     $this->actingAs($lead)->postJson(route('messages.items.delete', $id))->assertJsonPath('message.reactions', []);
     $this->actingAs($agent)->postJson(route('messages.items.react', $id), ['emoji' => '👍'])->assertForbidden();
+});
+
+test('the super admin writes to fulfilment managers and creatives editors, and they answer him', function () {
+    $owner = superAdmin();
+    $fulfilment = User::factory()->create(['business_id' => null, 'role' => UserRole::FULFILMENT_MANAGER]);
+    $editor = User::factory()->create(['business_id' => null, 'role' => UserRole::CREATIVES_EDITOR]);
+    $agent = chatUser(UserRole::CONFIRMATION_AGENT);
+    $manager = chatManager($agent->business_id);
+
+    // His contacts: the account manager, the fulfilment manager and the editor.
+    $this->actingAs($owner)->get(route('super-admin.messages'))->assertInertia(fn ($page) => $page
+        ->where('contacts', fn ($contacts) => collect($contacts)->pluck('id')->sort()->values()->all()
+            === collect([$manager->id, $fulfilment->id, $editor->id])->sort()->values()->all()));
+
+    say($owner, $fulfilment, ['body' => 'Samples arrive Monday.'])->assertCreated()->assertJsonPath('conversation.other.business', null);
+    say($owner, $editor, ['body' => 'Three videos for the new store.'])->assertCreated();
+    expect(Conversation::withoutGlobalScopes()->pluck('business_id')->unique()->all())->toBe([null]);
+
+    // They answer, and may write first too.
+    say($fulfilment, $owner, ['body' => 'Noted.'])->assertCreated();
+    say($editor, $owner, ['body' => 'On it.'])->assertCreated();
+
+    $this->actingAs($owner)->getJson(route('messages.unread', ['wide' => 1]))->assertJsonPath('unread', 2);
+});
+
+test('fulfilment managers and creatives editors talk to the super admin alone, from their own menu', function () {
+    $owner = superAdmin();
+    $fulfilment = User::factory()->create(['business_id' => null, 'role' => UserRole::FULFILMENT_MANAGER]);
+    $editor = User::factory()->create(['business_id' => null, 'role' => UserRole::CREATIVES_EDITOR]);
+    $agent = chatUser(UserRole::FULFILMENT_AGENT);
+    $manager = chatManager($agent->business_id);
+
+    say($owner, $fulfilment, ['body' => 'Hello']);
+    say($owner, $editor, ['body' => 'Hello']);
+
+    // Nobody else: not each other, not the account manager, not a team.
+    say($fulfilment, $editor, ['body' => 'Hi'])->assertForbidden();
+    say($fulfilment, $manager, ['body' => 'Hi'])->assertForbidden();
+    say($fulfilment, $agent, ['body' => 'Hi'])->assertForbidden();
+    say($manager, $editor, ['body' => 'Hi'])->assertForbidden();
+    say($agent, $fulfilment, ['body' => 'Hi'])->assertForbidden();
+
+    $this->actingAs($fulfilment)->get(route('fulfilment-manager.messages'))->assertInertia(fn ($page) => $page
+        ->component('manager/messages')
+        ->where('wide', true)
+        ->where('canOversee', false)
+        ->has('conversations', 1)
+        ->where('contacts', fn ($contacts) => collect($contacts)->pluck('id')->all() === [$owner->id]));
+
+    $this->actingAs($editor)->get(route('creatives.messages'))->assertInertia(fn ($page) => $page
+        ->component('creatives/messages')
+        ->where('wide', true)
+        ->has('conversations', 1)
+        ->where('contacts', fn ($contacts) => collect($contacts)->pluck('id')->all() === [$owner->id]));
+
+    $this->actingAs($editor)->getJson(route('messages.unread'))->assertJsonPath('unread', 1);
+    $this->actingAs($editor)->getJson(route('messages.thread', ['user' => $owner->id, 'wide' => 1]))
+        ->assertOk()
+        ->assertJsonPath('can_write', true)
+        ->assertJsonPath('can_link_orders', false);
+    $this->actingAs($editor)->getJson(route('messages.unread'))->assertJsonPath('unread', 0);
+
+    // Their own pages are theirs alone.
+    $this->actingAs($editor)->get(route('fulfilment-manager.messages'))->assertForbidden();
+    $this->actingAs($fulfilment)->get(route('creatives.messages'))->assertForbidden();
 });

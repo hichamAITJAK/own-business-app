@@ -23,14 +23,16 @@ use Illuminate\Support\Facades\Storage;
  *  - Team members (confirmation and fulfilment agents) ↔ each other.
  *  - Account manager ↔ everyone in the team of a business he looks
  *    after. He writes first, and they answer (see canStart()).
- *  - Super admin ↔ every account manager. The teams cannot reach him.
+ *  - Super admin ↔ every account manager, fulfilment manager and
+ *    creatives editor. Either side writes first. The teams cannot reach
+ *    him. The fulfilment manager and the creatives editor talk to him
+ *    alone.
  *  - The account manager working in the business can read the
  *    conversations of the team without taking part in them. Nobody else
  *    reads a conversation with the account manager or the super admin
  *    but its two people.
  *  - The super admin, with a business open, reads every conversation of
  *    that business (the account manager's included) without taking part.
- *  - Creatives editors are not part of it.
  *
  * A conversation belongs to the business of whichever of the two is a
  * business's own person. Between the super admin and an account manager
@@ -60,6 +62,19 @@ class TeamChat
         UserRole::ACCOUNT_MANAGER,
     ];
 
+    /** The people the super admin talks to. Their conversations are no business's. */
+    public const OWNER_CONTACTS = [
+        UserRole::ACCOUNT_MANAGER,
+        UserRole::FULFILMENT_MANAGER,
+        UserRole::CREATIVES_EDITOR,
+    ];
+
+    /** People whose only conversations are with the super admin. */
+    public const OWNER_ONLY_ROLES = [
+        UserRole::FULFILMENT_MANAGER,
+        UserRole::CREATIVES_EDITOR,
+    ];
+
     /** Who may send, see and open an order inside a conversation. */
     public const ORDER_ROLES = [
         UserRole::ACCOUNT_MANAGER,
@@ -68,15 +83,22 @@ class TeamChat
 
     public function uses(User $user): bool
     {
-        return in_array($user->role, self::STAFF_ROLES, true) || in_array($user->role, self::TEAM_ROLES, true);
+        return in_array($user->role, self::STAFF_ROLES, true)
+            || in_array($user->role, self::TEAM_ROLES, true)
+            || in_array($user->role, self::OWNER_ONLY_ROLES, true);
     }
 
     /**
      * Whether this person has the wide view: his conversations of every
-     * business at once. The super admin has no other.
+     * business at once. The super admin has no other, nor have the people
+     * who talk to him alone: their conversations are no business's.
      */
     public function seesWide(User $user, bool $asked): bool
     {
+        if (in_array($user->role, self::OWNER_ONLY_ROLES, true)) {
+            return true;
+        }
+
         if ($user->role === UserRole::SUPER_ADMIN) {
             return $asked || $user->business_id === null;
         }
@@ -125,7 +147,7 @@ class TeamChat
 
         foreach ([[$one, $other], [$other, $one]] as [$owner, $person]) {
             if ($owner->role === UserRole::SUPER_ADMIN) {
-                return $person->role === UserRole::ACCOUNT_MANAGER && $businessId === null;
+                return in_array($person->role, self::OWNER_CONTACTS, true) && $businessId === null;
             }
         }
 
@@ -178,8 +200,14 @@ class TeamChat
         $owners = fn () => $active()->where('role', UserRole::SUPER_ADMIN->value)->get();
 
         if ($user->role === UserRole::SUPER_ADMIN) {
-            // Only the account managers; inside a business he only reads.
-            return $wide ? $active()->where('role', UserRole::ACCOUNT_MANAGER->value)->get() : collect();
+            // His own people; inside a business he only reads.
+            $roles = array_map(fn (UserRole $role) => $role->value, self::OWNER_CONTACTS);
+
+            return $wide ? $active()->whereIn('role', $roles)->get() : collect();
+        }
+
+        if (in_array($user->role, self::OWNER_ONLY_ROLES, true)) {
+            return $owners();
         }
 
         $teamRoles = array_map(fn (UserRole $role) => $role->value, self::TEAM_ROLES);

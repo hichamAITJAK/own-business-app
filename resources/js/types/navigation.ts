@@ -20,7 +20,8 @@ export type NavItem = {
     /**
      * A live count beside the link: messages waiting to be read, in the
      * business one is working in or, with 'messages-all', in all of them
-     * (the account manager's own menu, the super admin's).
+     * (the account manager's own menu, the super admin's). 'content':
+     * Content library items others added since one last opened it.
      */
-    badge?: 'messages' | 'messages-all' | 'research';
+    badge?: 'messages' | 'messages-all' | 'research' | 'content';
 };

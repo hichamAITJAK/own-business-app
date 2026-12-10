@@ -10,6 +10,8 @@ export const CHAT_ROLE_LABELS: Partial<Record<UserRole, string>> = {
     super_admin: 'Super admin',
     admin: 'Admin',
     account_manager: 'Account manager',
+    fulfilment_manager: 'Fulfilment manager',
+    creatives_editor: 'Creatives editor',
     confirmation_agent: 'Confirmation',
     fulfilment_agent: 'Fulfilment',
 };
@@ -18,6 +20,8 @@ export const CHAT_ROLE_LABELS: Partial<Record<UserRole, string>> = {
 export const CHAT_ROLE_ORDER: UserRole[] = [
     'super_admin',
     'account_manager',
+    'fulfilment_manager',
+    'creatives_editor',
     'admin',
     'confirmation_agent',
     'fulfilment_agent',
@@ -30,6 +34,9 @@ const ROLE_TINT: Partial<Record<UserRole, string>> = {
     super_admin: 'bg-foreground text-background',
     admin: 'bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300',
     account_manager: 'bg-foreground/10 text-foreground',
+    fulfilment_manager: 'bg-foreground/10 text-foreground',
+    creatives_editor:
+        'bg-pink-100 text-pink-700 dark:bg-pink-500/15 dark:text-pink-300',
     confirmation_agent:
         'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
     fulfilment_agent:

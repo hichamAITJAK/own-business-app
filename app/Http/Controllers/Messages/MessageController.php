@@ -35,9 +35,10 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  *
  * Who may talk to whom, and who may read, is decided by TeamChat.
  *
- * The same page is served three times: inside a business (its own
- * conversations), in the account manager's own menu and in the super
- * admin's (the "wide" view: one's conversations of every business).
+ * The same page is served inside a business (its own conversations),
+ * and in the own menu of the account manager, the fulfilment manager,
+ * the creatives editor and the super admin (the "wide" view: one's
+ * conversations of every business).
  * The JSON calls of a wide page say so with ?wide=1.
  */
 class MessageController extends Controller
@@ -63,7 +64,19 @@ class MessageController extends Controller
         return $this->page($request, 'manager/messages', wide: true);
     }
 
-    /** The super admin's: account managers and the admins of every business. */
+    /** The fulfilment manager's own menu: his conversations with the super admin. */
+    public function fulfilment(Request $request): Response
+    {
+        return $this->page($request, 'manager/messages', wide: true);
+    }
+
+    /** The creatives editor's: his conversations with the super admin. */
+    public function creatives(Request $request): Response
+    {
+        return $this->page($request, 'creatives/messages', wide: true);
+    }
+
+    /** The super admin's: the account managers, fulfilment managers and creatives editors. */
     public function platform(Request $request): Response
     {
         return $this->page($request, 'super-admin/messages', wide: true);
