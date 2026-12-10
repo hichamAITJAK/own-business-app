@@ -498,6 +498,10 @@ Actor: Fulfillment agent. A single list of all orders with
 `confirmation_status = submitted_to_courier`, ready to ship, aggregated
 across every store in the tenant — not scoped to one store. This is
 intentionally a different scope model than confirmation agents use.
+Each of the two counters opens its list (`GET /fulfillment/pending?kind=prepare|returns`,
+web and mobile `/api/mobile/fulfillment/pending`): oldest first, at most 200,
+each parcel with the one action a scan would take. The mobile list is behind
+the `handle-fulfilment` gate.
 
 **UC-17: Scan-driven status updates**
 Fulfillment agents never manually select a status from a menu. Every
@@ -705,7 +709,8 @@ pre-shipment cancellations should not).
 ## 8. Integration architecture (stores and couriers)
 
 Both store integrations (Shopify, YouCan, ...) and delivery courier
-integrations (Speedaf, Sendit, ...) follow the same layered pattern:
+integrations (Sendit, OzonExpress, Coliix, ForceLog, Ameex, Onessta,
+Havana, Olivraison) follow the same layered pattern:
 
 ```
 Controller

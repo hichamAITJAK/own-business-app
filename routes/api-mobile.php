@@ -30,6 +30,8 @@ Route::prefix('mobile')->name('api.mobile.')->middleware('throttle:30,1')->group
     // Fulfillment routes
     Route::prefix('fulfillment')->middleware('auth:sanctum')->name('fulfillment.')->group(function () {
         Route::get('/summary', [FulfillmentController::class, 'summary'])->name('summary');
+        // The parcels behind the two counters (the app's queue screen).
+        Route::get('/pending', [FulfillmentController::class, 'pending'])->middleware('can:handle-fulfilment')->name('pending');
         Route::post('/scan', [FulfillmentController::class, 'scan'])->name('scan');
         Route::post('/confirm', [FulfillmentController::class, 'confirm'])->name('confirm');
         Route::get('/activity', [FulfillmentController::class, 'activity'])->name('activity');

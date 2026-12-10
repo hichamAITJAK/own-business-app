@@ -556,3 +556,46 @@ test('undoing another agent\'s scan is rejected, even within the same business',
 
     $response->assertUnprocessable();
 });
+
+test('the pending list returns the parcels behind each counter, oldest first, with their scan action', function () {
+    [$user, $token] = actingAsFulfilmentAgent();
+    $other = makeBusinessUser();
+
+    $newer = makeOrder($user->business_id, ['delivery_status' => OrderDeliveryStatus::AWAITING_PICKUP, 'courier_tracking_number' => 'P2', 'shipped_at' => now()]);
+    $older = makeOrder($user->business_id, ['delivery_status' => OrderDeliveryStatus::AWAITING_PICKUP, 'courier_tracking_number' => 'P1', 'shipped_at' => now()->subDay()]);
+    $return = makeOrder($user->business_id, ['delivery_status' => OrderDeliveryStatus::REFUSED, 'courier_tracking_number' => 'R1']);
+    makeOrder($user->business_id, ['delivery_status' => OrderDeliveryStatus::DELIVERED, 'courier_tracking_number' => 'D1']);
+    makeOrder($other->business_id, ['delivery_status' => OrderDeliveryStatus::AWAITING_PICKUP, 'courier_tracking_number' => 'X1']);
+
+    $prepare = $this->withHeader('Authorization', "Bearer {$token}")
+        ->getJson(route('api.mobile.fulfillment.pending', ['kind' => 'prepare']));
+
+    $prepare->assertOk()
+        ->assertJsonPath('total', 2)
+        ->assertJsonPath('orders.0.order.id', $older->id)
+        ->assertJsonPath('orders.1.order.id', $newer->id)
+        ->assertJsonPath('orders.0.action', OrderDeliveryStatus::READY_FOR_PICKUP->value);
+
+    $this->withHeader('Authorization', "Bearer {$token}")
+        ->getJson(route('api.mobile.fulfillment.pending', ['kind' => 'returns']))
+        ->assertOk()
+        ->assertJsonPath('total', 1)
+        ->assertJsonPath('orders.0.order.id', $return->id)
+        ->assertJsonPath('orders.0.action', OrderDeliveryStatus::RETURN_RECEIVED->value);
+});
+
+test('the pending list needs a valid kind', function () {
+    [, $token] = actingAsFulfilmentAgent();
+
+    $this->withHeader('Authorization', "Bearer {$token}")
+        ->getJson(route('api.mobile.fulfillment.pending', ['kind' => 'other']))
+        ->assertUnprocessable();
+});
+
+test('the pending list is closed to roles without fulfilment', function () {
+    $agent = makeBusinessUser(['role' => 'confirmation_agent']);
+
+    $this->withHeader('Authorization', 'Bearer '.$agent->createToken('device')->plainTextToken)
+        ->getJson(route('api.mobile.fulfillment.pending', ['kind' => 'prepare']))
+        ->assertForbidden();
+});

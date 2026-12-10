@@ -62,7 +62,7 @@ Controller → Operation Service (app/Services/Operations/{EcomPlatforms,Courier
 ```
 
 - Stores: Shopify, YouCan, WooCommerce, Lightfunnels, Storeep. Implement `App\Interfaces\EcomPlatformInterface`.
-- Couriers: Sendit, OzonExpress, Coliix, ForceLog, Ameex, Onessta, Havana. Implement `App\Interfaces\DeliveryCourierInterface` (`addParcel`, `mapDeliveryStatus`, `getCurrentStatus`, `syncCities`).
+- Couriers: Sendit, OzonExpress, Coliix, ForceLog, Ameex, Onessta, Havana, Olivraison. Implement `App\Interfaces\DeliveryCourierInterface` (`addParcel`, `mapDeliveryStatus`, `getCurrentStatus`, `syncCities`).
 - Adding a provider: new connectivity client + DTOs + operation service, register it in [IntegrationManagerService](app/Services/Operations/IntegrationManagerService.php) and the `EcomPlatform`/`Courier` enum. Nothing else should branch on the provider.
 - Clients return DTOs, never raw arrays.
 - Inbound webhooks: [routes/webhooks.php](routes/webhooks.php) → `app/Http/Controllers/Webhooks` → queued `Process*OrderWebhookJob` → `OrderSyncService`.
