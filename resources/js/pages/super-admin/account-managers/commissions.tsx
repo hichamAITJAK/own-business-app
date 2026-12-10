@@ -8,8 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import SuperAdminLayout from '@/layouts/super-admin/layout';
 import { MANAGER_WORDS, managerRoutes } from './kind';
-import type { ManagerKind } from './kind';
-import type { AccountManagerSummary } from './index';
+import type { AccountManagerSummary, ManagerKind } from './kind';
 
 /**
  * What the platform owes one account (or fulfilment) manager, what it

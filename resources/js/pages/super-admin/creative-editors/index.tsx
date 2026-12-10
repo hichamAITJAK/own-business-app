@@ -44,7 +44,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import SuperAdminLayout from '@/layouts/super-admin/layout';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { initials } from '@/pages/super-admin/account-managers/index';
+import { initials } from '@/pages/super-admin/account-managers/kind';
 import { index as creativeCommissionsIndex } from '@/routes/super-admin/creative-commissions';
 import { create, edit } from '@/routes/super-admin/creative-editors';
 import { index as creativesIndex } from '@/routes/super-admin/creatives';

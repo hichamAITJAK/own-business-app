@@ -38,10 +38,8 @@ import { useTranslation } from '@/hooks/use-translation';
 import SuperAdminLayout from '@/layouts/super-admin/layout';
 import { cn } from '@/lib/utils';
 import type { CommissionPaymentMode, SalaryPeriod } from '@/types';
-import { MANAGER_WORDS, managerRoutes } from './kind';
-import type { ManagerKind } from './kind';
-import type { AccountManagerSummary } from './index';
-import { PAYMENT_MODE_LABELS } from './index';
+import { MANAGER_WORDS, PAYMENT_MODE_LABELS, managerRoutes } from './kind';
+import type { AccountManagerSummary, ManagerKind } from './kind';
 
 type Manager = Omit<AccountManagerSummary, 'owed'> & { phone: string | null };
 

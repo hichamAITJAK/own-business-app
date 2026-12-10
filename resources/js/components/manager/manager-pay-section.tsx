@@ -27,10 +27,14 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
-import type { AccountManagerSummary } from '@/pages/super-admin/account-managers/index';
-import { PAYMENT_MODE_LABELS } from '@/pages/super-admin/account-managers/index';
-import { managerRoutes } from '@/pages/super-admin/account-managers/kind';
-import type { ManagerKind } from '@/pages/super-admin/account-managers/kind';
+import {
+    PAYMENT_MODE_LABELS,
+    managerRoutes,
+} from '@/pages/super-admin/account-managers/kind';
+import type {
+    AccountManagerSummary,
+    ManagerKind,
+} from '@/pages/super-admin/account-managers/kind';
 
 export type ManagerLedger = {
     owed: number;

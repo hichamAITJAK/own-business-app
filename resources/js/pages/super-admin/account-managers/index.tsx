@@ -51,41 +51,13 @@ import { useTranslation } from '@/hooks/use-translation';
 import SuperAdminLayout from '@/layouts/super-admin/layout';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { MANAGER_WORDS, managerRoutes } from './kind';
-import type { ManagerKind } from './kind';
-
-export type AccountManagerSummary = {
-    id: number;
-    name: string;
-    email: string;
-    status: 'active' | 'invited' | 'disabled';
-    avatar: string | null;
-    last_login_at: string | null;
-    payment_mode: 'salary' | 'commission' | 'salary_and_commission' | null;
-    salary_amount: string | null;
-    salary_period: 'weekly' | 'monthly' | null;
-    businesses: {
-        business_id: number;
-        name: string;
-        commission: string | null;
-    }[];
-    owed: number;
-};
-
-export const PAYMENT_MODE_LABELS: Record<string, string> = {
-    salary: 'Salary',
-    commission: 'Commission',
-    salary_and_commission: 'Salary and commission',
-};
-
-export function initials(name: string): string {
-    return name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0]?.toUpperCase() ?? '')
-        .join('');
-}
+import {
+    MANAGER_WORDS,
+    PAYMENT_MODE_LABELS,
+    initials,
+    managerRoutes,
+} from './kind';
+import type { AccountManagerSummary, ManagerKind } from './kind';
 
 /**
  * The platform's account managers: who holds which businesses, how each
